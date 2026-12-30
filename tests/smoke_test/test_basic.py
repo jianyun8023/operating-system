@@ -34,7 +34,15 @@ def test_init(shell):
     # wait for system ready
     while True:
         output = "\n".join(shell.run_check("ha os info || true"))
-        if "System is not ready" not in output and "connection refused" not in output:
+        if not any(
+            msg in output
+            for msg in (
+                "System is not ready",
+                "Supervisor is not ready yet",
+                "connection refused",
+                "no such file or directory",
+            )
+        ):
             break
 
         sleep(1)
@@ -123,7 +131,7 @@ def test_supervisor_connectivity(shell):
 @pytest.mark.timeout(10)
 def test_hassio_connectivity(shell):
     # checks URL used by connectivity checks via hassio bridge
-    output = shell.run_check("docker exec -ti hassio_cli curl -f https://checkonline.home-assistant.io/online.txt")
+    output = shell.run_check("docker exec -ti hassio_dns curl -f https://checkonline.home-assistant.io/online.txt")
     assert "NetworkManager is online" in output
 
 

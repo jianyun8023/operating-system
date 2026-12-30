@@ -8,7 +8,7 @@ function haos_pre_image() {
         "${BINARIES_DIR}/u-boot.bin" \
         "${BINARIES_DIR}/boot.scr"
     cp "${BINARIES_DIR}"/*.dtb "${BOOT_DATA}/"
-    cp -r "${BINARIES_DIR}/rpi-firmware/"* "${BOOT_DATA}/"
+    cp -R "${BINARIES_DIR}/rpi-firmware/"* "${BOOT_DATA}/"
     if [ -f "${BOARD_DIR}/config.txt" ]; then
         cp "${BOARD_DIR}/config.txt" "${BOOT_DATA}/config.txt"
     else
@@ -18,6 +18,10 @@ function haos_pre_image() {
         cp "${BOARD_DIR}/cmdline.txt" "${BOOT_DATA}/cmdline.txt"
     else
         cp "${BOARD_DIR}/../cmdline.txt" "${BOOT_DATA}/cmdline.txt"
+    fi
+    if [ -d "${BINARIES_DIR}/overlays" ]; then
+        cp -R "${BINARIES_DIR}/overlays/" "${BOOT_DATA}/"
+        touch "${BOOT_DATA}/overlays/README"
     fi
     if ls "${BINARIES_DIR}"/*.dtbo >/dev/null 2>&1; then
         mkdir -p "${BOOT_DATA}/overlays"
